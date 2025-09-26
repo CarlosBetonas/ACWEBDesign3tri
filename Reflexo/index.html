@@ -5,36 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jogo de Reflexo</title>
     <style>
-        /* Estilos gerais da página */
         body {
             margin: 0;
             font-family: Arial, sans-serif;
             color: white;
-            overflow: hidden; /* Esconde barras de rolagem */
+            overflow: hidden;
         }
 
-        /* A área principal do jogo, que vai mudar de cor */
         #game-area {
-            width: 100vw; /* 100% da largura da tela */
-            height: 100vh; /* 100% da altura da tela */
+            width: 100vw;
+            height: 100vh;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            transition: background-color 0.2s; /* Animação suave na troca de cor */
+            transition: background-color 0.2s;
         }
 
-        /* Estilos dos diferentes estados do jogo */
-        .aguardando { background-color: #555; } /* Cinza */
-        .pronto { background-color: #2ecc71; } /* Verde */
-        .vencedor { background-color: #3498db; } /* Azul */
-        .queimou { background-color: #e74c3c; } /* Vermelho */
+        .aguardando { background-color: #555; }
+        .pronto { background-color: #2ecc71; }
+        .vencedor { background-color: #3498db; }
+        .queimou { background-color: #e74c3c; }
 
-        /* Estilos para textos e placar */
         h1 { font-size: 3rem; text-shadow: 2px 2px 5px rgba(0,0,0,0.5); }
         #placar { font-size: 1.5rem; margin-bottom: 50px; }
 
-        /* Estilos dos botões */
         #controles button {
             padding: 15px 30px;
             font-size: 1.2rem;
@@ -46,7 +41,6 @@
             border-radius: 5px;
         }
 
-        /* Classe para esconder elementos */
         .hidden {
             display: none;
         }
@@ -72,9 +66,6 @@
     </div>
 
     <script>
-        // --- LÓGICA DO JOGO EM JAVASCRIPT ---
-
-        // 1. Pegar todos os elementos do HTML que vamos manipular
         const gameArea = document.querySelector('#game-area');
         const mensagem = document.querySelector('#mensagem');
         const scoreP1_display = document.querySelector('#score-p1');
@@ -84,61 +75,42 @@
         const btnReset = document.querySelector('#btn-reset');
         const controles = document.querySelector('#controles');
 
-        // 2. Variáveis para controlar o estado do jogo
         let scoreP1 = 0;
         let scoreP2 = 0;
-        let estadoDoJogo = 'aguardando'; // pode ser 'aguardando', 'pronto', 'finalizado'
-        let timerId; // Para guardar a referência do nosso timer
+        let estadoDoJogo = 'aguardando';
+        let timerId;
 
-        // 3. Funções principais do jogo
-
-        /** Inicia uma nova rodada do jogo */
         function iniciarJogo() {
             estadoDoJogo = 'aguardando';
-            gameArea.className = 'aguardando'; // Define a classe para a cor cinza
+            gameArea.className = 'aguardando';
             mensagem.textContent = 'Aguarde o verde...';
-
-            // Esconde o botão de reset e mostra os botões dos jogadores
             btnReset.classList.add('hidden');
             controles.classList.remove('hidden');
-
-            // Gera um tempo aleatório entre 1 e 4 segundos (1000ms a 4000ms)
             const tempoAleatorio = Math.random() * 3000 + 1000;
-
-            // Agenda a mudança de cor para acontecer depois do tempo aleatório
             timerId = setTimeout(() => {
                 estadoDoJogo = 'pronto';
-                gameArea.className = 'pronto'; // Muda a cor para verde
+                gameArea.className = 'pronto';
                 mensagem.textContent = 'CLIQUE!!!';
             }, tempoAleatorio);
         }
 
-        /** Função chamada quando um jogador clica */
         function registrarClique(jogador) {
-            // Se o jogo já acabou, não faz nada
-            if (estadoDoJogo === 'finalizado') {
-                return;
-            }
-
-            // Se o jogador clicou ANTES da tela ficar verde (queimou a largada)
+            if (estadoDoJogo === 'finalizado') return;
             if (estadoDoJogo === 'aguardando') {
-                clearTimeout(timerId); // Cancela o timer que ia deixar a tela verde
-                const vencedor = (jogador === 1) ? 2 : 1; // O outro jogador vence
+                clearTimeout(timerId);
+                const vencedor = (jogador === 1) ? 2 : 1;
                 mensagem.textContent = `Jogador ${jogador} queimou a largada! Ponto para o Jogador ${vencedor}!`;
-                gameArea.className = 'queimou'; // Cor vermelha para erro
+                gameArea.className = 'queimou';
                 atualizarPlacar(vencedor);
                 finalizarJogo();
-            }
-            // Se o jogador clicou na hora certa
-            else if (estadoDoJogo === 'pronto') {
+            } else if (estadoDoJogo === 'pronto') {
                 mensagem.textContent = `Jogador ${jogador} venceu!`;
-                gameArea.className = 'vencedor'; // Cor azul para vencedor
+                gameArea.className = 'vencedor';
                 atualizarPlacar(jogador);
                 finalizarJogo();
             }
         }
 
-        /** Atualiza a pontuação do vencedor */
         function atualizarPlacar(vencedor) {
             if (vencedor === 1) {
                 scoreP1++;
@@ -149,21 +121,16 @@
             }
         }
 
-        /** Finaliza a rodada e prepara para a próxima */
         function finalizarJogo() {
             estadoDoJogo = 'finalizado';
-            // Mostra o botão de reset e esconde os dos jogadores
             btnReset.classList.remove('hidden');
             controles.classList.add('hidden');
         }
 
-
-        // 4. Adicionar os "escutadores de evento" (cliques) nos botões
         btnP1.addEventListener('click', () => registrarClique(1));
         btnP2.addEventListener('click', () => registrarClique(2));
         btnReset.addEventListener('click', iniciarJogo);
 
-        // Inicia o jogo pela primeira vez assim que a página carrega
         iniciarJogo();
     </script>
 </body>
